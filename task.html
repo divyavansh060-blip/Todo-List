@@ -294,6 +294,12 @@ ul{padding:0;margin:0;}
 </div>
 
 <script>
+// Show typed text as text, never as HTML
+function esc(v){
+return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+
 const planInput = document.getElementById("planInput");
 const activityInput = document.getElementById("activityInput");
 const activityList = document.getElementById("activityList");
@@ -478,7 +484,7 @@ function loadActivities(){
    activityList.innerHTML+=`
    <li>
    <input type="checkbox" ${a.done?"checked":""} onchange="toggleActivity(${i})">
-   <span style="flex:1;${a.done?'text-decoration:line-through;color:gray;':''}">${a.text}</span>
+   <span style="flex:1;${a.done?'text-decoration:line-through;color:gray;':''}">${esc(a.text)}</span>
    <button class="small-btn edit-btn" onclick="editActivity(${i})">Edit</button>
    <button class="small-btn delete-btn" onclick="deleteActivity(${i})">Delete</button>
    </li>`;
@@ -527,7 +533,7 @@ function loadSteps(){
    stepList.innerHTML+=`
    <li>
    <input type="checkbox" ${s.done?"checked":""} onchange="toggleDone(${i})">
-   <span style="flex:1;${s.done?'text-decoration:line-through;color:gray;':''}">${s.text}</span>
+   <span style="flex:1;${s.done?'text-decoration:line-through;color:gray;':''}">${esc(s.text)}</span>
    <button class="small-btn edit-btn" onclick="editStep(${i})">Edit</button>
    <button class="small-btn delete-btn" onclick="deleteStep(${i})">Delete</button>
    </li>`;

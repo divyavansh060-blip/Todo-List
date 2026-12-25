@@ -118,6 +118,11 @@ button:hover{
 const task = localStorage.getItem("openTask") || "default";
 let key = "plans_" + task;
 
+// Show typed text as text, never as HTML
+function esc(v){
+return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
 /* GET DATA */
 function getPlans(){
  return JSON.parse(localStorage.getItem(key) || "[]");
@@ -136,8 +141,8 @@ function loadPlans(){
  arr.forEach((p,i)=>{
  html += `
  <div class="plan">
- <b>${p.text}</b><br>
- <small>🕒 ${p.date}</small>
+ <b>${esc(p.text)}</b><br>
+ <small>🕒 ${esc(p.date)}</small>
 
  <div class="actions">
  <button class="edit" onclick="editPlan(${i})">Edit</button>

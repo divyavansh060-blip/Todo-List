@@ -156,6 +156,11 @@ window.location="index.html";
 document.getElementById("welcome").innerText =
 "Welcome, " + (localStorage.getItem("profile_name") || "User");
 
+// Show typed text as text, never as HTML
+function esc(v){
+return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
 function getSafeArray(key){
 try{
 return JSON.parse(localStorage.getItem(key)) || [];
@@ -215,7 +220,7 @@ return;
 tasks.forEach((task,index)=>{
 const li=document.createElement("li");
 li.innerHTML=`
-<span>${task.text}</span>
+<span>${esc(task.text)}</span>
 <div>
 <span class="open" onclick="openTask(${index})">Open</span>
 <span class="delete" onclick="confirmDelete(${index})">Delete</span>
@@ -255,6 +260,7 @@ msg.style.display="none";
 }
 
 function realisticCelebration(){
+if(typeof confetti!=="function") return;
 confetti({
 particleCount:80,
 spread:120,
