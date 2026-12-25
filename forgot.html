@@ -100,13 +100,29 @@ button:hover{
 
 </div>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+// Firebase web config is public by design
+let auth=null;
+try{
+firebase.initializeApp({
+apiKey:"AIzaSyCjXRBXoQ-ykGlocjLpMxpppHwjGZVuGRE",
+authDomain:"todo-list-c0478.firebaseapp.com",
+projectId:"todo-list-c0478",
+appId:"1:52139416581:web:639fac7aed13d32340506c"
+});
+auth=firebase.auth();
+auth.setPersistence(firebase.auth.Auth.Persistence.NONE).catch(()=>{});
+}catch(e){console.log("Firebase unavailable");}
+</script>
 <script>
 /* Simple email syntax verification */
 function isValidEmail(email){
  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
-function reset(){
+async function reset(){
  let email = document.getElementById("email").value.trim();
  let msg = document.getElementById("msg");
 
@@ -125,23 +141,22 @@ function reset(){
    return;
  }
 
- let savedPass = localStorage.getItem(email + "_pass");
-
- if(savedPass == null){
+ if(!auth){
    msg.style.color = "red";
-   msg.innerText = "Email not registered";
+   msg.innerText = "Cannot connect. Check your internet.";
    return;
  }
 
- // Store token for the upcoming newpassword.html validation
- localStorage.setItem("reset_email", email);
+ try{
+   await auth.sendPasswordResetEmail(email);
+ }catch(err){
+   msg.style.color = "red";
+   msg.innerText = "Could not send the email. Please try again.";
+   return;
+ }
 
  msg.style.color = "green";
- msg.innerText = "Reset link verified. Redirecting...";
-
- setTimeout(()=>{
-  location.href = "newpassword.html";
- }, 1500);
+ msg.innerText = "If this email is registered, a reset link has been sent. Check Spam too.";
 }
 </script>
 </body>

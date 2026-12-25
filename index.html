@@ -129,6 +129,22 @@ cursor: pointer;
 <p id="msg"></p>
 </div>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+// Firebase web config is public by design
+let auth=null;
+try{
+firebase.initializeApp({
+apiKey:"AIzaSyCjXRBXoQ-ykGlocjLpMxpppHwjGZVuGRE",
+authDomain:"todo-list-c0478.firebaseapp.com",
+projectId:"todo-list-c0478",
+appId:"1:52139416581:web:639fac7aed13d32340506c"
+});
+auth=firebase.auth();
+auth.setPersistence(firebase.auth.Auth.Persistence.NONE).catch(()=>{});
+}catch(e){console.log("Firebase unavailable");}
+</script>
 <script>
 
 /* AUTO LOAD USER */
@@ -162,7 +178,28 @@ login();
 });
 
 /* LOGIN */
-function login(){
+/* Firebase checks the password. Accounts made before this change move over on first login. */
+async function checkPassword(email,pass){
+let old=localStorage.getItem(email+"_pass");
+let oldOk=old!==null && atob(old)===pass;
+if(!auth) return oldOk ? "" : "Cannot connect. Check your internet.";
+try{
+await auth.signInWithEmailAndPassword(email,pass);
+}catch(err){
+if(err.code==="auth/too-many-requests") return "Too many tries. Please wait and try again.";
+if(!oldOk) return err.code==="auth/network-request-failed" ? "Cannot connect. Check your internet." : "Wrong email or password";
+try{
+await auth.createUserWithEmailAndPassword(email,pass);
+}catch(e){
+if(e.code==="auth/email-already-in-use") return "Wrong email or password";
+return ""; /* old account, Firebase not ready: allow as before */
+}
+}
+localStorage.removeItem(email+"_pass");
+return "";
+}
+
+async function login(){
 let name=document.getElementById("name").value.trim();
 let email=document.getElementById("email").value.trim();
 let pass=document.getElementById("password").value.trim();
@@ -182,17 +219,10 @@ msg.innerText="Enter valid email";
 return;
 }
 
-let savedPass=localStorage.getItem(email+"_pass");
-
-if(savedPass==null){
+let problem=await checkPassword(email,pass);
+if(problem){
 msg.className="error";
-msg.innerText="User not registered";
-return;
-}
-
-if(atob(savedPass)!==pass){
-msg.className="error";
-msg.innerText="Wrong password";
+msg.innerText=problem;
 return;
 }
 

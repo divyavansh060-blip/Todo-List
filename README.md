@@ -52,4 +52,4 @@ Then open http://localhost:8000 in your browser.
 ## Note
 
 This is a learning project. All data is saved in the browser (`localStorage`), so it is not shared between devices.
-The login is not secure. Do not use a real password.
+Login and password reset on the main page use Firebase Authentication. The Admin & User Panel has its own local login, which is not secure.

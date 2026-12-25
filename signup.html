@@ -100,8 +100,24 @@ button:hover{
 
 </div>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
-function signup(){
+// Firebase web config is public by design
+let auth=null;
+try{
+firebase.initializeApp({
+apiKey:"AIzaSyCjXRBXoQ-ykGlocjLpMxpppHwjGZVuGRE",
+authDomain:"todo-list-c0478.firebaseapp.com",
+projectId:"todo-list-c0478",
+appId:"1:52139416581:web:639fac7aed13d32340506c"
+});
+auth=firebase.auth();
+auth.setPersistence(firebase.auth.Auth.Persistence.NONE).catch(()=>{});
+}catch(e){console.log("Firebase unavailable");}
+</script>
+<script>
+async function signup(){
  let email = document.getElementById("email").value.trim();
  let pass = document.getElementById("pass").value.trim();
  let msg = document.getElementById("msg");
@@ -133,8 +149,21 @@ function signup(){
    return;
  }
 
- // Stores Base64 string password matching credential verification pipeline
- localStorage.setItem(email + "_pass", btoa(pass));
+ if(!auth){
+   msg.className = "error";
+   msg.innerText = "Cannot connect. Check your internet.";
+   return;
+ }
+
+ try{
+   await auth.createUserWithEmailAndPassword(email, pass);
+ }catch(err){
+   msg.className = "error";
+   msg.innerText = err.code === "auth/email-already-in-use" ? "User already exists"
+     : err.code === "auth/operation-not-allowed" ? "Signup is not turned on yet"
+     : "Signup failed. Please try again.";
+   return;
+ }
 
  msg.className = "success";
  msg.innerText = "Signup successful ✓";
