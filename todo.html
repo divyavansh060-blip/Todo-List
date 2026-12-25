@@ -121,6 +121,14 @@ color:#777;
 margin-top:10px;
 }
 
+li span.text{ text-align:left; word-break:break-word; flex:1; margin:0 8px; }
+li.finished span.text{ text-decoration:line-through; color:#888; }
+li small{ display:block; color:#777; font-size:11px; }
+li.late small{ color:#e53935; font-weight:600; }
+li input[type=checkbox]{ width:auto; margin:0; cursor:pointer; }
+.count{ text-align:center; font-size:13px; color:#444; margin-top:10px; }
+.due-label{ font-size:12px; color:#666; margin-top:8px; display:block; }
+
 </style>
 </head>
 
@@ -133,10 +141,14 @@ margin-top:10px;
 <h2>📝 My Tasks</h2>
 
 <input type="text" id="task" placeholder="Enter your task">
+<label class="due-label" for="due">Due date (optional)</label>
+<input type="date" id="due">
 <button onclick="addTask()">Add Task</button>
 
 <div id="congrats" class="congrats">🎉 Congrats! Task Added 🎆</div>
 
+<input type="search" id="search" placeholder="🔍 Search tasks" oninput="loadTasks()">
+<div id="count" class="count"></div>
 <ul id="list"></ul>
 
 <button class="home-btn" onclick="goHome()">🏠 Home Page</button>
@@ -194,11 +206,14 @@ let tasks=getSafeArray(email+"_tasks");
 
 tasks.push({
 text:task,
-createdAt:Date.now()
+createdAt:Date.now(),
+due:document.getElementById("due").value
 });
 
 localStorage.setItem(email+"_tasks",JSON.stringify(tasks));
 taskInput.value="";
+document.getElementById("due").value="";
+document.getElementById("search").value="";
 
 loadTasks();
 showCongrats();
@@ -212,15 +227,27 @@ list.innerHTML="";
 const email = currentUser;
 let tasks=getSafeArray(email+"_tasks");
 
+const done=tasks.filter(t=>t.done).length;
+document.getElementById("count").innerText=tasks.length ? "✅ "+done+" of "+tasks.length+" done" : "";
+
 if(tasks.length===0){
 list.innerHTML="<div class='empty'>No tasks yet</div>";
 return;
 }
 
+const query=document.getElementById("search").value.trim().toLowerCase();
+const today=new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD
+
 tasks.forEach((task,index)=>{
+if(!task.text.toLowerCase().includes(query)) return;
 const li=document.createElement("li");
+const late=!task.done && task.due && task.due<today;
+if(task.done) li.classList.add("finished");
+if(late) li.classList.add("late");
+const due=task.due ? `<small>📅 ${esc(task.due.split("-").reverse().join("/"))}${late ? " - Overdue" : ""}</small>` : "";
 li.innerHTML=`
-<span>${esc(task.text)}</span>
+<input type="checkbox" ${task.done ? "checked" : ""} onchange="toggleDone(${index})" aria-label="Done">
+<span class="text">${esc(task.text)}${due}</span>
 <div>
 <span class="open" onclick="openTask(${index})">Open</span>
 <span class="delete" onclick="confirmDelete(${index})">Delete</span>
@@ -228,6 +255,13 @@ li.innerHTML=`
 `;
 list.appendChild(li);
 });
+}
+
+function toggleDone(index){
+let tasks=getSafeArray(currentUser+"_tasks");
+tasks[index].done=!tasks[index].done;
+localStorage.setItem(currentUser+"_tasks",JSON.stringify(tasks));
+loadTasks();
 }
 
 function confirmDelete(i){

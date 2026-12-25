@@ -11,6 +11,7 @@ A to-do and task management web app built with plain HTML, CSS and JavaScript.
 
 **My Tasks**
 - Add, open and delete tasks
+- Mark tasks done, set due dates, search and see progress
 - Task detail page with activities, steps, saved plans and a timer
 - Profile photo, dark mode and Excel export
 
